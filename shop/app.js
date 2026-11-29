@@ -1,7 +1,7 @@
 // ============================================================
 // CẤU HÌNH KẾT NỐI HỆ THỐNG BRICMC
 // ============================================================
-const API_URL = "https://script.google.com/macros/s/AKfycbz56SdjDNItGzSE_fvqZ3BjNXTTD34EG0-FymEhEtnl36nCQZHbA32l_NQb4pJyHKuHUA/exec";
+const API_URL = "https://script.google.com/macros/s/AKfycbzdEcNuaNJBVQlCRMW44QjLtMn82FNaG4l9QWhGnZ4pdjtvuoXBJ-Ad8m5PW6Dxf3qMlQ/exec";
 const BANK_ID = "MB";               // Mã ngân hàng VietQR (VD: MB, VCB, TCB, ACB, BIDV, VPB...)
 const ACCOUNT_NO = "0338837876";    // <-- Thay bằng Số tài khoản ngân hàng liên kết SePay của bạn
 const ACCOUNT_NAME = "NGUYEN DUC HIEP"; // Tên chủ tài khoản không dấu
@@ -201,8 +201,15 @@ async function submitCardTopup() {
 
   try {
     const url = `${API_URL}?action=submit_card&player=${encodeURIComponent(player)}&telco=VINAPHONE&amount=${amount}&serial=${encodeURIComponent(serial)}&code=${encodeURIComponent(code)}`;
-    const res = await fetch(url);
-    const data = await res.json();
+    const res = await fetch(url, { method: "GET", redirect: "follow" });
+    const rawText = await res.text();
+    let data = null;
+    try {
+      data = JSON.parse(rawText);
+    } catch (e) {
+      showCardStatus("error", "Cổng Apps Script chưa triển khai bản mới hoặc trả về lỗi HTML. Hãy Deploy New Version!");
+      return;
+    }
 
     if (!data.ok) {
       showCardStatus("error", data.error || "Thẻ bị từ chối!");
